@@ -1,6 +1,6 @@
 # PetitPlanet-MidiPlayer 🎵
 
-🌐 [English](README.md) | **Tiếng Việt**
+🌐 [English](README.md) | **Tiếng Việt** | [简体中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 Công cụ hỗ trợ tự động chơi nhạc từ file MIDI cho nhạc cụ 7 phím (`A S D F J K L`) trong game **Petit Planet**, giao diện đơn giản, dễ dùng và có sẵn tính năng nghe thử tiếng sáo (**Flute Preview**).
 
@@ -14,7 +14,7 @@ Công cụ hỗ trợ tự động chơi nhạc từ file MIDI cho nhạc cụ 7
 - **Nghe thử trước khi chơi (Preview)**: Bấm nút **Preview** ngay cạnh tên bài để nghe trước giai điệu bằng tiếng sáo.
 - **Phím tắt tiện lợi**: `F9` để Bắt đầu / Tạm dừng, `F10` để Dừng.
 - **2 chế độ chơi**: Bấm phím tự động (`A S D F J K L`) hoặc tự click chuột vào 7 nốt trên màn hình.
-- **Hỗ trợ song ngữ**: Chuyển nhanh giữa **Tiếng Việt** và **English** bằng nút `🌐 VI / EN` ở góc trên.
+- **Hỗ trợ đa ngôn ngữ**: Chuyển nhanh giữa **Tiếng Việt, English, 中文, 日本語, 한국어** bằng nút `🌐` ở góc trên.
 
 ---
 

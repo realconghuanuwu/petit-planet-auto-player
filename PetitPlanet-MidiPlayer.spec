@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 import sys
 
-datas = [("samples", "samples"), ("midi", "midi")]
+datas = [("samples", "samples"), ("midi", "midi"), ("assets", "assets")]
 hiddenimports = ["platform_input", "win_input", "midi_parser", "audio_preview"]
 if sys.platform != "win32":
     hiddenimports += ["pynput.keyboard._darwin", "pynput.mouse._darwin"]
@@ -45,6 +45,7 @@ if sys.platform == "darwin":
     app = BUNDLE(
         coll,
         name="PetitPlanet-MidiPlayer.app",
+        icon="assets/icon.icns",
         bundle_identifier="com.petitplanet.midiplayer",
     )
 else:
@@ -62,4 +63,5 @@ else:
         upx_exclude=[],
         runtime_tmpdir=None,
         console=False,
+        icon="assets/icon.ico",
     )

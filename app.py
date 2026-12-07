@@ -159,9 +159,190 @@ STRINGS = {
         "preview_playing": "🎧 Previewing · {elapsed} / {total}",
         "preview_done": "✓ Preview finished! ♪",
         "countdown": "Click into game now! Starting in {sec}s...",
+        "finished": "✓ Finished playing! ♪",
         "hitting": "♪ Playing: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
     },
+    "zh": {
+        "title": "PetitPlanet-MidiPlayer",
+        "pin_on": "📌 置顶",
+        "pin_off": "📌 置顶: 关",
+        "choose_btn": "📂 上传",
+        "library_label": "🎼 内置曲库:",
+        "library_hint": "选择内置 MIDI...",
+        "no_builtin": "midi/ 文件夹为空",
+        "no_file": "尚未选择 MIDI",
+        "midi_hint": "支持 MIDI 文件 (.mid, .midi)",
+        "preview": "Preview",
+        "stop_preview": "Stop",
+        "play_btn": "▶ 开始 (F9)",
+        "pause_btn": "⏸ 暂停 (F9)",
+        "resume_btn": "▶ 继续 (F9)",
+        "stop_btn": "■ 停止 (F10)",
+        "ready_hint": "就绪 — 选择乐曲后按 F9 ✨",
+        "ready_loaded": "就绪 — 按 F9 后点击游戏窗口! ✨",
+        "adv_closed": "⚙ 高级设置  ▸",
+        "adv_open": "⚙ 高级设置  ▾",
+        "play_mode": "游戏内演奏方式",
+        "mode_key": "按键 (A S D F J K L)",
+        "mode_click": "点击 7 音符",
+        "cal_btn": "🎯 校准 7 音符位置",
+        "cal_done": "✓ 已保存 7 个音符",
+        "cal_pending": "未校准 ({n}/7)",
+        "speed": "速度: {v:.2f}x",
+        "delay": "开始前倒计时 (秒):",
+        "midi_track": "主音轨 (MIDI):",
+        "no_midi": "未加载 MIDI",
+        "admin_ok": "✓ 已以管理员权限运行",
+        "admin_warn": "⚠ 非管理员 (若游戏无响应请使用 run.bat)",
+        "dlg_pick_title": "选择 MIDI 文件",
+        "dlg_midi_type": "MIDI 音乐文件",
+        "notice": "提示",
+        "err_title": "错误",
+        "err_read": "读取错误",
+        "err_preview": "试听错误",
+        "only_midi": "仅支持 MIDI 文件 (.mid, .midi)。",
+        "empty_midi": "此 MIDI 文件中没有音符。",
+        "no_notes": "未找到有效音符。",
+        "loaded_info": "已加载 {n} 音符 · 时长 ~{dur}",
+        "cal_step": "请在游戏内左键点击音符 {label}... (ESC 取消)",
+        "cal_cancel": "已取消校准。",
+        "cal_saved": "✓ 已保存全部 7 个音符位置!",
+        "no_song_err": "请先选择 MIDI 文件!",
+        "no_song_preview": "请先选择要试听的 MIDI 文件!",
+        "need_7_notes": "请先在「高级设置」中校准 7 个音符!",
+        "paused": "⏸ 已暂停 (按 F9 继续)",
+        "playing": "▶ 演奏中...",
+        "stopped": "已停止 — 按 F9 重新开始",
+        "preview_stopped": "已停止试听。",
+        "preview_prep": "🎧 正在生成长笛试听...",
+        "preview_playing": "🎧 试听中 · {elapsed} / {total}",
+        "preview_done": "✓ 试听结束! ♪",
+        "countdown": "请立即点击游戏窗口! {sec} 秒后开始...",
+        "finished": "✓ 演奏完成! ♪",
+        "hitting": "♪ 演奏: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+    },
+    "ja": {
+        "title": "PetitPlanet-MidiPlayer",
+        "pin_on": "📌 最前面",
+        "pin_off": "📌 固定: オフ",
+        "choose_btn": "📂 開く",
+        "library_label": "🎼 内蔵曲:",
+        "library_hint": "内蔵 MIDI を選択...",
+        "no_builtin": "midi/ フォルダが空です",
+        "no_file": "MIDI 未選択",
+        "midi_hint": "MIDI ファイル対応 (.mid, .midi)",
+        "preview": "Preview",
+        "stop_preview": "Stop",
+        "play_btn": "▶ 開始 (F9)",
+        "pause_btn": "⏸ 一時停止 (F9)",
+        "resume_btn": "▶ 再開 (F9)",
+        "stop_btn": "■ 停止 (F10)",
+        "ready_hint": "準備完了 — 曲を選んで F9 ✨",
+        "ready_loaded": "準備完了 — F9 を押してゲームをクリック! ✨",
+        "adv_closed": "⚙ 詳細設定  ▸",
+        "adv_open": "⚙ 詳細設定  ▾",
+        "play_mode": "ゲーム内の操作方法",
+        "mode_key": "キー入力 (A S D F J K L)",
+        "mode_click": "7 音クリック",
+        "cal_btn": "🎯 7 音の位置を設定",
+        "cal_done": "✓ 7 音を保存済み",
+        "cal_pending": "未設定 ({n}/7)",
+        "speed": "速度: {v:.2f}x",
+        "delay": "開始前カウントダウン (秒):",
+        "midi_track": "メイントラック (MIDI):",
+        "no_midi": "MIDI 未読込",
+        "admin_ok": "✓ 管理者権限で実行中",
+        "admin_warn": "⚠ 管理者権限なし (反応しない場合は run.bat を使用)",
+        "dlg_pick_title": "MIDI ファイルを選択",
+        "dlg_midi_type": "MIDI 音楽ファイル",
+        "notice": "お知らせ",
+        "err_title": "エラー",
+        "err_read": "読込エラー",
+        "err_preview": "プレビューエラー",
+        "only_midi": "MIDI ファイル (.mid, .midi) のみ対応しています。",
+        "empty_midi": "この MIDI ファイルには音符がありません。",
+        "no_notes": "有効な音符が見つかりませんでした。",
+        "loaded_info": "{n} 音読込 · 長さ ~{dur}",
+        "cal_step": "ゲーム内で音符 {label} を左クリック... (ESC で中止)",
+        "cal_cancel": "位置設定をキャンセルしました。",
+        "cal_saved": "✓ 7 音の位置を保存しました!",
+        "no_song_err": "先に MIDI ファイルを選択してください!",
+        "no_song_preview": "試聴する MIDI ファイルを選択してください!",
+        "need_7_notes": "先に「詳細設定」で 7 音の位置を設定してください!",
+        "paused": "⏸ 一時停止中 (F9 で再開)",
+        "playing": "▶ 演奏中...",
+        "stopped": "停止しました — F9 で再開",
+        "preview_stopped": "プレビューを停止しました。",
+        "preview_prep": "🎧 フルート試聴を作成中...",
+        "preview_playing": "🎧 試聴中 · {elapsed} / {total}",
+        "preview_done": "✓ 試聴終了! ♪",
+        "countdown": "今すぐゲームをクリック! {sec} 秒後に開始...",
+        "finished": "✓ 演奏完了! ♪",
+        "hitting": "♪ 演奏中: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+    },
+    "ko": {
+        "title": "PetitPlanet-MidiPlayer",
+        "pin_on": "📌 항상 위",
+        "pin_off": "📌 고정: 끔",
+        "choose_btn": "📂 업로드",
+        "library_label": "🎼 기본 곡:",
+        "library_hint": "내장 MIDI 선택...",
+        "no_builtin": "midi/ 폴더가 비어 있음",
+        "no_file": "MIDI 선택 안 됨",
+        "midi_hint": "MIDI 파일 지원 (.mid, .midi)",
+        "preview": "Preview",
+        "stop_preview": "Stop",
+        "play_btn": "▶ 시작 (F9)",
+        "pause_btn": "⏸ 일시정지 (F9)",
+        "resume_btn": "▶ 계속 (F9)",
+        "stop_btn": "■ 정지 (F10)",
+        "ready_hint": "준비 완료 — 곡 선택 후 F9 ✨",
+        "ready_loaded": "준비 완료 — F9 를 누르고 게임 클릭! ✨",
+        "adv_closed": "⚙ 고급 설정  ▸",
+        "adv_open": "⚙ 고급 설정  ▾",
+        "play_mode": "게임 내 입력 방식",
+        "mode_key": "키 입력 (A S D F J K L)",
+        "mode_click": "7음 클릭",
+        "cal_btn": "🎯 7음 위치 지정",
+        "cal_done": "✓ 7음 저장됨",
+        "cal_pending": "미지정 ({n}/7)",
+        "speed": "속도: {v:.2f}x",
+        "delay": "시작 전 카운트다운 (초):",
+        "midi_track": "메인 트랙 (MIDI):",
+        "no_midi": "MIDI 없음",
+        "admin_ok": "✓ 관리자 권한으로 실행 중",
+        "admin_warn": "⚠ 관리자 권한 아님 (키 입력 안 되면 run.bat 사용)",
+        "dlg_pick_title": "MIDI 파일 선택",
+        "dlg_midi_type": "MIDI 음악 파일",
+        "notice": "알림",
+        "err_title": "오류",
+        "err_read": "읽기 오류",
+        "err_preview": "미리듣기 오류",
+        "only_midi": "MIDI 파일(.mid, .midi)만 지원됩니다.",
+        "empty_midi": "이 MIDI 파일에는 음표가 없습니다.",
+        "no_notes": "유효한 음표를 찾을 수 없습니다.",
+        "loaded_info": "{n}개 음표 · 길이 ~{dur}",
+        "cal_step": "게임에서 음표 {label} 을(를) 좌클릭하세요... (ESC 취소)",
+        "cal_cancel": "위치 지정이 취소되었습니다.",
+        "cal_saved": "✓ 7음 위치를 모두 저장했습니다!",
+        "no_song_err": "먼저 MIDI 파일을 선택하세요!",
+        "no_song_preview": "미리들을 MIDI 파일을 선택하세요!",
+        "need_7_notes": "먼저 '고급 설정'에서 7음 위치를 지정하세요!",
+        "paused": "⏸ 일시정지됨 (F9 로 계속)",
+        "playing": "▶ 연주 중...",
+        "stopped": "정지됨 — F9 로 다시 시작",
+        "preview_stopped": "미리듣기 정지됨.",
+        "preview_prep": "🎧 플루트 미리듣기 생성 중...",
+        "preview_playing": "🎧 미리듣기 · {elapsed} / {total}",
+        "preview_done": "✓ 미리듣기 완료! ♪",
+        "countdown": "지금 게임 창을 클릭하세요! {sec}초 후 시작...",
+        "finished": "✓ 연주 완료! ♪",
+        "hitting": "♪ 연주 중: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+    },
 }
+
+LANG_ORDER = ["vi", "en", "zh", "ja", "ko"]
+LANG_BADGES = {"vi": "VI", "en": "EN", "zh": "中文", "ja": "日本語", "ko": "한국어"}
 
 # Cozy game-inspired palette (warm cream, espresso brown, golden yellow)
 THEME = {
@@ -465,9 +646,10 @@ class CuteCard(tk.Frame):
 class AutoPlayerApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("Auto Music Player (7 Phím)")
+        self.root.title("PetitPlanet-MidiPlayer")
         self.root.resizable(False, False)
         self.root.configure(bg=THEME["bg"])
+        self._apply_app_icon()
 
         self.file_path: str | None = None
         self.tracks: list[dict] = []
@@ -495,6 +677,21 @@ class AutoPlayerApp:
         self._fit_window()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._poll_hotkeys()
+
+    def _apply_app_icon(self) -> None:
+        png_path = os.path.join(BASE_DIR, "assets", "icon.png")
+        ico_path = os.path.join(BASE_DIR, "assets", "icon.ico")
+        if os.path.exists(png_path):
+            try:
+                self._icon_img = tk.PhotoImage(file=png_path)
+                self.root.iconphoto(True, self._icon_img)
+            except Exception:
+                pass
+        if sys.platform == "win32" and os.path.exists(ico_path):
+            try:
+                self.root.iconbitmap(ico_path)
+            except Exception:
+                pass
 
     def _on_close(self) -> None:
         self.stop_flag = True
@@ -581,14 +778,14 @@ class AutoPlayerApp:
 
         self.lang_btn = CuteButton(
             header,
-            text=f"🌐 {self.lang.upper()}",
+            text=f"🌐 {LANG_BADGES.get(self.lang, self.lang.upper())}",
             command=self._toggle_language,
             bg_color=THEME["card"],
             hover_color=THEME["border"],
             fg_color=ink,
             border_color=THEME["border"],
             parent_bg=bg,
-            width=58,
+            width=70,
             height=28,
             radius=14,
             font=("Segoe UI", 8, "bold"),
@@ -935,13 +1132,14 @@ class AutoPlayerApp:
         self.admin_label.pack(fill="x", pady=(6, 0))
 
     def _toggle_language(self) -> None:
-        self.lang = "en" if self.lang == "vi" else "vi"
+        idx = LANG_ORDER.index(self.lang) if self.lang in LANG_ORDER else 0
+        self.lang = LANG_ORDER[(idx + 1) % len(LANG_ORDER)]
         self._save_config()
         self._apply_language()
 
     def _apply_language(self) -> None:
         self.root.title(self._t("title"))
-        self.lang_btn.set_text(f"🌐 {self.lang.upper()}")
+        self.lang_btn.set_text(f"🌐 {LANG_BADGES.get(self.lang, self.lang.upper())}")
         self.pin_btn.set_text(self._t("pin_on" if self.topmost_var.get() else "pin_off"))
         self.choose_btn.set_text(self._t("choose_btn"))
         self.library_label.config(text=self._t("library_label"))

@@ -1,6 +1,6 @@
 # PetitPlanet-MidiPlayer 🎵
 
-🌐 **English** | [Tiếng Việt](README.vi.md)
+🌐 **English** | [Tiếng Việt](README.vi.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 A cozy, easy-to-use auto music player for 7-key instruments (`A S D F J K L`) in **Petit Planet**, featuring a built-in **Flute Preview** so you can listen to any MIDI melody before playing in-game.
 
@@ -14,7 +14,7 @@ A cozy, easy-to-use auto music player for 7-key instruments (`A S D F J K L`) in
 - **Flute Preview**: Click **Preview** next to the song name to hear how it sounds on the Flute before starting.
 - **Quick Hotkeys**: Press `F9` to Start / Pause, and `F10` to Stop.
 - **2 input modes**: Automatic keyboard presses (`A S D F J K L`) or clicking the 7 on-screen notes.
-- **Bilingual UI**: Switch between **English** and **Tiếng Việt** anytime using the `🌐 EN / VI` button.
+- **Multi-language UI**: Switch between **English, Tiếng Việt, 中文, 日本語, 한국어** anytime using the `🌐` button.
 
 ---
 
