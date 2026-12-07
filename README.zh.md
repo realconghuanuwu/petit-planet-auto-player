@@ -21,12 +21,12 @@
 ## 📥 下载与打开
 
 ### Windows
-1. 下载 **Windows** 版本压缩包并解压。
+1. 在 Releases 页面下载 **`PetitPlanet-MidiPlayer.exe`**。
 2. 双击运行 **`PetitPlanet-MidiPlayer.exe`**。
 3. *(提示)* 若游戏内无法响应按键，请**右键应用 → 以管理员身份运行（Run as administrator）**。
 
 ### macOS
-1. 下载 **macOS** 版本压缩包并解压。
+1. 在 Releases 页面下载 **`PetitPlanet-MidiPlayer.dmg`** 并双击打开。
 2. 将 **`PetitPlanet-MidiPlayer.app`** 拖入 **Applications（应用程序）** 文件夹。
 3. 首次打开若弹出安全提示，请**右键 → 打开（Open）→ 打开**。
 4. 前往 **系统设置 → 隐私与安全性 → 辅助功能（Accessibility）**，勾选允许 **PetitPlanet-MidiPlayer**，以便向游戏发送按键。

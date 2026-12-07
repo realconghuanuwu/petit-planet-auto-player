@@ -20,13 +20,10 @@ jobs:
           pip install -r requirements.txt
       - name: Build .exe
         run: python build.py
-      - name: Package Windows zip
-        shell: pwsh
-        run: Compress-Archive -Path dist/PetitPlanet-MidiPlayer.exe -DestinationPath PetitPlanet-MidiPlayer-Windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: PetitPlanet-MidiPlayer-Windows
-          path: PetitPlanet-MidiPlayer-Windows.zip
+          path: dist/PetitPlanet-MidiPlayer.exe
 
   build-macos:
     runs-on: macos-latest
@@ -41,12 +38,16 @@ jobs:
           pip install -r requirements.txt
       - name: Build .app
         run: python build.py
-      - name: Package macOS zip
-        run: ditto -c -k --sequesterRsrc --keepParent dist/PetitPlanet-MidiPlayer.app PetitPlanet-MidiPlayer-macOS.zip
+      - name: Package macOS .dmg
+        run: |
+          mkdir -p dmg_stage
+          cp -R dist/PetitPlanet-MidiPlayer.app dmg_stage/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create -volname "PetitPlanet-MidiPlayer" -srcfolder dmg_stage -ov -format UDZO PetitPlanet-MidiPlayer.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: PetitPlanet-MidiPlayer-macOS
-          path: PetitPlanet-MidiPlayer-macOS.zip
+          path: PetitPlanet-MidiPlayer.dmg
 
   release:
     needs: [build-windows, build-macos]
@@ -61,5 +62,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/PetitPlanet-MidiPlayer-Windows/PetitPlanet-MidiPlayer-Windows.zip
-            artifacts/PetitPlanet-MidiPlayer-macOS/PetitPlanet-MidiPlayer-macOS.zip
+            artifacts/PetitPlanet-MidiPlayer-Windows/PetitPlanet-MidiPlayer.exe
+            artifacts/PetitPlanet-MidiPlayer-macOS/PetitPlanet-MidiPlayer.dmg

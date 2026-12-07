@@ -21,12 +21,12 @@ Công cụ hỗ trợ tự động chơi nhạc từ file MIDI cho nhạc cụ 7
 ## 📥 Cách tải và mở ứng dụng
 
 ### Trên Windows
-1. Tải bản dành cho **Windows** về máy và giải nén.
+1. Tải file **`PetitPlanet-MidiPlayer.exe`** ở mục Releases.
 2. Mở file **`PetitPlanet-MidiPlayer.exe`** để sử dụng.
 3. *(Lưu ý)* Nếu vào game mà nhân vật không tự đánh nốt, hãy **chuột phải vào app → Run as administrator** (Chạy với quyền Quản trị viên).
 
 ### Trên macOS
-1. Tải bản dành cho **macOS** về máy và giải nén.
+1. Tải file **`PetitPlanet-MidiPlayer.dmg`** ở mục Releases và mở lên.
 2. Kéo **`PetitPlanet-MidiPlayer.app`** vào thư mục **Applications**.
 3. Lần đầu mở, nếu macOS hiện cảnh báo bảo mật: bấm **chuột phải → Open → Open**.
 4. Vào **System Settings → Privacy & Security → Accessibility** và bật cho phép **PetitPlanet-MidiPlayer** để app có thể bấm phím vào game.

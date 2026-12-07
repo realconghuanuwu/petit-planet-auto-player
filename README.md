@@ -21,12 +21,12 @@ A cozy, easy-to-use auto music player for 7-key instruments (`A S D F J K L`) in
 ## 📥 Download & Setup
 
 ### Windows
-1. Download the **Windows** release and extract the zip file.
+1. Download **`PetitPlanet-MidiPlayer.exe`** from the Releases page.
 2. Double-click **`PetitPlanet-MidiPlayer.exe`** to open the app.
 3. *(Tip)* If the game ignores key presses, **right-click the app → Run as administrator**.
 
 ### macOS
-1. Download the **macOS** release and extract the zip file.
+1. Download **`PetitPlanet-MidiPlayer.dmg`** from the Releases page and open it.
 2. Drag **`PetitPlanet-MidiPlayer.app`** into your **Applications** folder.
 3. On first launch, if macOS shows a security prompt, **right-click → Open → Open**.
 4. Open **System Settings → Privacy & Security → Accessibility** and enable **PetitPlanet-MidiPlayer** so it can send keystrokes to the game.

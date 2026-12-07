@@ -21,12 +21,12 @@
 ## 📥 다운로드 및 실행
 
 ### Windows
-1. **Windows**용 압축 파일을 다운로드해 압축을 풉니다.
+1. Releases 페이지에서 **`PetitPlanet-MidiPlayer.exe`** 를 다운로드합니다.
 2. **`PetitPlanet-MidiPlayer.exe`** 를 실행합니다.
 3. *(참고)* 게임에서 키 입력이 적용되지 않으면 **우클릭 → 관리자 권한으로 실행**해 주세요.
 
 ### macOS
-1. **macOS**용 압축 파일을 다운로드해 압축을 풉니다.
+1. Releases 페이지에서 **`PetitPlanet-MidiPlayer.dmg`** 를 다운로드해 엽니다.
 2. **`PetitPlanet-MidiPlayer.app`** 을 **응용 프로그램(Applications)** 폴더로 드래그합니다.
 3. 처음 실행 시 보안 경고가 뜨면 **우클릭 → 열기(Open) → 열기**를 누릅니다.
 4. **시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용(Accessibility)** 에서 **PetitPlanet-MidiPlayer** 를 허용해 주세요.

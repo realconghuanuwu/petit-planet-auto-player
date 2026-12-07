@@ -21,12 +21,12 @@
 ## 📥 ダウンロードと起動方法
 
 ### Windows
-1. **Windows** 版をダウンロードして解凍します。
+1. Releases ページから **`PetitPlanet-MidiPlayer.exe`** をダウンロードします。
 2. **`PetitPlanet-MidiPlayer.exe`** をダブルクリックして起動します。
 3. *(ヒント)* ゲーム内でキーが反応しない場合は、**アプリを右クリック → 管理者として実行**してください。
 
 ### macOS
-1. **macOS** 版をダウンロードして解凍します。
+1. Releases ページから **`PetitPlanet-MidiPlayer.dmg`** をダウンロードして開きます。
 2. **`PetitPlanet-MidiPlayer.app`** を **アプリケーション（Applications）** フォルダへ移動します。
 3. 初回起動時にセキュリティ警告が出た場合は、**右クリック → 開く → 開く**を選択してください。
 4. **システム設定 → プライバシーとセキュリティ → アクセシビリティ**を開き、**PetitPlanet-MidiPlayer** を許可してください。
