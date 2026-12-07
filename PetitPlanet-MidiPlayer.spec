@@ -27,7 +27,7 @@ if sys.platform == "darwin":
         a.scripts,
         [],
         exclude_binaries=True,
-        name="AutoMusicPlayer",
+        name="PetitPlanet-MidiPlayer",
         debug=False,
         bootloader_ignore_signals=False,
         strip=False,
@@ -40,12 +40,12 @@ if sys.platform == "darwin":
         a.datas,
         strip=False,
         upx=True,
-        name="AutoMusicPlayer",
+        name="PetitPlanet-MidiPlayer",
     )
     app = BUNDLE(
         coll,
-        name="AutoMusicPlayer.app",
-        bundle_identifier="com.automusicplayer.app",
+        name="PetitPlanet-MidiPlayer.app",
+        bundle_identifier="com.petitplanet.midiplayer",
     )
 else:
     exe = EXE(
@@ -54,7 +54,7 @@ else:
         a.binaries,
         a.datas,
         [],
-        name="AutoMusicPlayer",
+        name="PetitPlanet-MidiPlayer",
         debug=False,
         bootloader_ignore_signals=False,
         strip=False,

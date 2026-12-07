@@ -34,7 +34,7 @@ def _get_config_path() -> str:
             base = os.path.join(os.path.expanduser("~"), "Library", "Application Support")
         else:
             base = os.path.join(os.path.expanduser("~"), ".config")
-        return os.path.join(base, "AutoMusicPlayer", "config.json")
+        return os.path.join(base, "PetitPlanet-MidiPlayer", "config.json")
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
 
 
@@ -45,7 +45,7 @@ NOTE_LABELS = ["1 (A)", "2 (S)", "3 (D)", "4 (F)", "5 (J)", "6 (K)", "7 (L)"]
 
 STRINGS = {
     "vi": {
-        "title": "Auto Music Player (7 Phím)",
+        "title": "PetitPlanet-MidiPlayer",
         "pin_on": "📌 Luôn nổi",
         "pin_off": "📌 Ghim: Tắt",
         "choose_btn": "📂 Upload",
@@ -104,7 +104,7 @@ STRINGS = {
         "hitting": "♪ Đang gõ: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
     },
     "en": {
-        "title": "Auto Music Player (7 Keys)",
+        "title": "PetitPlanet-MidiPlayer",
         "pin_on": "📌 On Top",
         "pin_off": "📌 Pin: Off",
         "choose_btn": "📂 Upload",

@@ -22,11 +22,11 @@ jobs:
         run: python build.py
       - name: Package Windows zip
         shell: pwsh
-        run: Compress-Archive -Path dist/AutoMusicPlayer.exe -DestinationPath AutoMusicPlayer-Windows.zip
+        run: Compress-Archive -Path dist/PetitPlanet-MidiPlayer.exe -DestinationPath PetitPlanet-MidiPlayer-Windows.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: AutoMusicPlayer-Windows
-          path: AutoMusicPlayer-Windows.zip
+          name: PetitPlanet-MidiPlayer-Windows
+          path: PetitPlanet-MidiPlayer-Windows.zip
 
   build-macos:
     runs-on: macos-latest
@@ -42,11 +42,11 @@ jobs:
       - name: Build .app
         run: python build.py
       - name: Package macOS zip
-        run: ditto -c -k --sequesterRsrc --keepParent dist/AutoMusicPlayer.app AutoMusicPlayer-macOS.zip
+        run: ditto -c -k --sequesterRsrc --keepParent dist/PetitPlanet-MidiPlayer.app PetitPlanet-MidiPlayer-macOS.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: AutoMusicPlayer-macOS
-          path: AutoMusicPlayer-macOS.zip
+          name: PetitPlanet-MidiPlayer-macOS
+          path: PetitPlanet-MidiPlayer-macOS.zip
 
   release:
     needs: [build-windows, build-macos]
@@ -61,5 +61,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/AutoMusicPlayer-Windows/AutoMusicPlayer-Windows.zip
-            artifacts/AutoMusicPlayer-macOS/AutoMusicPlayer-macOS.zip
+            artifacts/PetitPlanet-MidiPlayer-Windows/PetitPlanet-MidiPlayer-Windows.zip
+            artifacts/PetitPlanet-MidiPlayer-macOS/PetitPlanet-MidiPlayer-macOS.zip

@@ -1,56 +1,63 @@
-# Petit Planet Auto Music Player 🎵
+# PetitPlanet-MidiPlayer 🎵
 
-Công cụ hỗ trợ tự động chơi nhạc từ file MIDI cho nhạc cụ 7 phím (`A S D F J K L`) trong game **Petit Planet**, giao diện đơn giản, dễ dùng và có sẵn tính năng nghe thử tiếng sáo (**Flute Preview**).
+🌐 **English** | [Tiếng Việt](README.vi.md)
 
----
+A cozy, easy-to-use auto music player for 7-key instruments (`A S D F J K L`) in **Petit Planet**, featuring a built-in **Flute Preview** so you can listen to any MIDI melody before playing in-game.
 
-## ✨ Tính năng chính
-
-- **2 cách chọn nhạc**: Chọn nhanh bài có sẵn trong app hoặc bấm **📂 Upload** file `.mid` / `.midi` từ máy của bạn.
-- **Nghe thử trước khi chơi (Preview)**: Bấm nút **Preview** ngay cạnh tên bài để nghe trước giai điệu bằng tiếng sáo.
-- **Phím tắt tiện lợi**: `F9` để Bắt đầu / Tạm dừng, `F10` để Dừng.
-- **2 chế độ chơi**: Bấm phím tự động (`A S D F J K L`) hoặc tự click chuột vào 7 nốt trên màn hình.
-- **Hỗ trợ song ngữ**: Chuyển nhanh giữa **Tiếng Việt** và **English** bằng nút `🌐 VI / EN` ở góc trên.
+![PetitPlanet-MidiPlayer UI](docs/app-preview.png)
 
 ---
 
-## 📥 Cách tải và mở ứng dụng
+## ✨ Features
 
-### Trên Windows
-1. Tải bản dành cho **Windows** về máy và giải nén.
-2. Mở file **`AutoMusicPlayer.exe`** để sử dụng.
-3. *(Lưu ý)* Nếu vào game mà nhân vật không tự đánh nốt, hãy **chuột phải vào app → Run as administrator** (Chạy với quyền Quản trị viên).
-
-### Trên macOS
-1. Tải bản dành cho **macOS** về máy và giải nén.
-2. Kéo **`AutoMusicPlayer.app`** vào thư mục **Applications**.
-3. Lần đầu mở, nếu macOS hiện cảnh báo bảo mật: bấm **chuột phải → Open → Open**.
-4. Vào **System Settings → Privacy & Security → Accessibility** và bật cho phép **AutoMusicPlayer** để app có thể bấm phím vào game.
+- **2 ways to load music**: Pick from the **Built-in** MIDI library or click **📂 Upload** to open your own `.mid` / `.midi` file.
+- **Flute Preview**: Click **Preview** next to the song name to hear how it sounds on the Flute before starting.
+- **Quick Hotkeys**: Press `F9` to Start / Pause, and `F10` to Stop.
+- **2 input modes**: Automatic keyboard presses (`A S D F J K L`) or clicking the 7 on-screen notes.
+- **Bilingual UI**: Switch between **English** and **Tiếng Việt** anytime using the `🌐 EN / VI` button.
 
 ---
 
-## 🎮 Hướng dẫn sử dụng
+## 📥 Download & Setup
 
-1. **Chọn bài nhạc**:
-   - Chọn bài từ danh sách **🎼 Có sẵn**, hoặc bấm **📂 Upload** để chọn file `.mid` / `.midi` trên máy.
-2. **Nghe thử (tuỳ chọn)**:
-   - Bấm nút **Preview** cạnh tên bài để nghe thử giai điệu sáo, bấm lại **Stop** để tắt.
-3. **Vào game & phát nhạc**:
-   - Mở game **Petit Planet** và cầm nhạc cụ (Flute) lên.
-   - Bấm **▶ Bắt đầu (F9)** trên app, sau đó **click ngay vào cửa sổ game** trong lúc app đếm ngược (mặc định 3 giây).
-4. **Tạm dừng / Dừng**:
-   - Nhấn **`F9`** bất cứ lúc nào để Tạm dừng / Tiếp tục.
-   - Nhấn **`F10`** hoặc bấm **■ Dừng** để dừng hẳn.
+### Windows
+1. Download the **Windows** release and extract the zip file.
+2. Double-click **`PetitPlanet-MidiPlayer.exe`** to open the app.
+3. *(Tip)* If the game ignores key presses, **right-click the app → Run as administrator**.
+
+### macOS
+1. Download the **macOS** release and extract the zip file.
+2. Drag **`PetitPlanet-MidiPlayer.app`** into your **Applications** folder.
+3. On first launch, if macOS shows a security prompt, **right-click → Open → Open**.
+4. Open **System Settings → Privacy & Security → Accessibility** and enable **PetitPlanet-MidiPlayer** so it can send keystrokes to the game.
 
 ---
 
-## ⚙ Tùy chọn nâng cao (Advanced)
+## 🎮 How to Use
 
-Bấm vào thanh **`⚙ Nâng cao (Advanced)`** để mở rộng các thiết lập bổ sung:
+1. **Pick a song**:
+   - Choose a song from **🎼 Built-in**, or click **📂 Upload** to select a `.mid` / `.midi` file from your computer.
+2. **Preview (optional)**:
+   - Click **Preview** next to the song name to listen to the Flute melody; click **Stop** to stop previewing.
+3. **Play in-game**:
+   - Open **Petit Planet** and equip your instrument (Flute).
+   - Click **▶ Start (F9)** in the app, then **immediately click into the game window** during the countdown (default 3 seconds).
 
-- **Cách chơi trong game**:
-  - **Bấm phím (`A S D F J K L`)**: Mặc định, nhanh và chính xác.
-  - **Click 7 nốt**: Dùng khi bạn muốn app tự click chuột lên màn hình. Bấm **🎯 Chấm vị trí 7 nốt** rồi click lần lượt từ nốt 1 đến nốt 7 trong game để lưu vị trí (nhấn `ESC` nếu muốn huỷ).
-- **Tốc độ**: Kéo thanh trượt từ `0.50x` đến `2.00x` để đánh chậm hoặc nhanh hơn.
-- **Đếm ngược trước khi đánh**: Chỉnh số giây chờ để kịp click vào cửa sổ game (`0–10` giây).
-- **Âm chính (MIDI)**: Nếu file nhạc có nhiều lớp âm thanh (nhiều track), bạn có thể đổi track khác nghe hay hơn.
+![Petit Planet 7-Key Flute UI](docs/ingame-flute.jpg)
+
+4. **Pause / Stop**:
+   - Press **`F9`** anytime to Pause / Resume.
+   - Press **`F10`** or click **■ Stop** to stop playback.
+
+---
+
+## ⚙ Advanced Settings
+
+Click **`⚙ Advanced`** to expand extra options:
+
+- **Input mode in game**:
+  - **Key press (`A S D F J K L`)**: Default, fast and accurate.
+  - **Click 7 notes**: Use this if you want the app to click the 7 note buttons on screen. Click **🎯 Calibrate 7 notes** and left-click notes 1 to 7 in-game to save their positions (press `ESC` to cancel).
+- **Speed**: Drag the slider between `0.50x` and `2.00x` to play slower or faster.
+- **Countdown before start**: Adjust how many seconds to wait before playing (`0–10` seconds).
+- **Main Track (MIDI)**: Switch to a different MIDI track if a song has multiple instrument layers.
