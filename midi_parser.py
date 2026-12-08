@@ -4,6 +4,7 @@ Maps melodies cleanly to the 7 keys: A S D F J K L (C D E F G A B).
 """
 
 from collections import defaultdict
+import random
 import re
 import struct
 
@@ -31,19 +32,74 @@ def _read_vlq(data: bytes, pos: int):
     return val, pos
 
 
-def _best_shift_to_c_major(pitches: list[int]) -> int:
-    """Find the semitone shift (-5..+6) that maximizes white-key matches."""
-    if not pitches:
-        return 0
-    best_shift = 0
-    best_score = -1
+def _shift_score(weighted_pitches: list[tuple[int, float]], sh: int) -> float:
+    """Compute duration-weighted white-key match score for semitone shift `sh`."""
+    score = 0.0
+    for p, w in weighted_pitches:
+        if ((p + sh) % 12) in WHITE_SEMITONES:
+            score += w
+    return score
+
+
+def _best_shift_to_c_major(
+    weighted_pitches: list[tuple[int, float]],
+    prefer_shift: int = 0,
+) -> int:
+    """Find the semitone shift (-5..+6) that maximizes duration-weighted white-key matches."""
+    if not weighted_pitches:
+        return prefer_shift
+    best_shift = prefer_shift
+    best_score = -1.0
     for sh in range(-5, 7):
-        score = sum(1 for p in pitches if ((p + sh) % 12) in WHITE_SEMITONES)
-        # Prefer smaller shift on ties
-        if score > best_score or (score == best_score and abs(sh) < abs(best_shift)):
+        score = _shift_score(weighted_pitches, sh)
+        # Small bonus if final/cadence note lands on C (0) or G (7) or A (9)
+        last_pc = (weighted_pitches[-1][0] + sh) % 12
+        if last_pc in (0, 7, 9):
+            score += 0.35
+        if score > best_score + 1e-6:
             best_score = score
             best_shift = sh
+        elif abs(score - best_score) <= 1e-6:
+            # Prefer keeping current shift, then smaller transposition distance
+            if sh == prefer_shift or (best_shift != prefer_shift and abs(sh) < abs(best_shift)):
+                best_shift = sh
     return best_shift
+
+
+def _snap_to_white_semitone(
+    tp: int,
+    prev_white_tp: int | None,
+    next_raw_tp: int | None,
+) -> int:
+    """Map a transposed MIDI pitch to a white-key pitch while preserving melodic contour."""
+    if (tp % 12) in WHITE_SEMITONES:
+        return tp
+
+    lo = tp - 1
+    hi = tp + 1
+
+    def _candidate_score(cand: int) -> float:
+        s = 0.0
+        if prev_white_tp is not None:
+            # Avoid repeating the previous note when pitch actually moved
+            if cand == prev_white_tp:
+                s -= 2.0
+            # Reward small, natural step motion
+            dist = abs(cand - prev_white_tp)
+            if 1 <= dist <= 4:
+                s += 1.0
+        if next_raw_tp is not None:
+            # Preserve direction toward next note
+            raw_dir = next_raw_tp - tp
+            cand_dir = next_raw_tp - cand
+            if raw_dir != 0 and (raw_dir > 0) == (cand_dir > 0) and cand != next_raw_tp:
+                s += 1.2
+        # Tie-breaker matching standard SEMITONE_TO_KEY preference
+        if SEMITONE_TO_KEY[tp % 12] == SEMITONE_TO_KEY[cand % 12]:
+            s += 0.2
+        return s
+
+    return lo if _candidate_score(lo) >= _candidate_score(hi) else hi
 
 
 def inspect_midi_tracks(path: str) -> list[dict]:
@@ -117,9 +173,14 @@ def inspect_midi_tracks(path: str) -> list[dict]:
     return tracks
 
 
-def parse_midi(path: str, track_index: int | None = None, melody_only: bool = True) -> list[tuple[float, str]]:
+def parse_midi(
+    path: str,
+    track_index: int | None = None,
+    melody_only: bool = True,
+    transpose_override: int | None = None,
+) -> list[tuple[float, str, float]]:
     """
-    Parse a MIDI file into a list of (time_seconds, key_letter) events.
+    Parse a MIDI file into a list of (time_seconds, key_letter, duration_seconds) events.
     Automatically handles tempo changes, per-section key changes, and melody extraction.
     """
     with open(path, "rb") as f:
@@ -231,9 +292,9 @@ def parse_midi(path: str, track_index: int | None = None, melody_only: bool = Tr
     for st, en, p in raw_events:
         by_t[st].append((p, en))
 
-    mel_ticks_pitches = []
+    mel_notes = []  # list of (st, en, top_p, weight)
     for st in sorted(by_t):
-        top_p, _ = max(by_t[st], key=lambda x: x[0])
+        top_p, top_en = max(by_t[st], key=lambda x: x[0])
         if melody_only:
             sustained_max = max((p for s0, e0, p in raw_events if s0 < st < e0), default=-1)
             if top_p < sustained_max and len(by_t[st]) >= 2:
@@ -241,39 +302,191 @@ def parse_midi(path: str, track_index: int | None = None, melody_only: bool = Tr
             # Ignore very low bass notes when higher melody exists in the track
             if top_p < 55 and any(p >= 60 for _, _, p in raw_events):
                 continue
-        mel_ticks_pitches.append((st, top_p))
+        dur_beats = max(0.1, (top_en - st) / max(1, div))
+        weight = min(4.0, max(0.25, dur_beats))
+        mel_notes.append((st, top_en, top_p, weight))
 
-    if not mel_ticks_pitches:
+    if not mel_notes:
         return []
 
-    # Per-key-signature section optimal transposition to C major
-    ks_ticks = sorted(set([0] + [kt for kt, _ in all_keysigs]))
-    ks_ticks.append(10**12)
-    shifts = []
-    for i in range(len(ks_ticks) - 1):
-        t0, t1 = ks_ticks[i], ks_ticks[i + 1]
-        sec_pitches = [p for t, p in mel_ticks_pitches if t0 <= t < t1]
-        sh = _best_shift_to_c_major(sec_pitches)
-        shifts.append((t0, t1, sh))
+    if transpose_override is not None:
+        note_shifts = [int(transpose_override)] * len(mel_notes)
+    else:
+        # Per-key-signature section + phrase-level modulation detection
+        ks_ticks = sorted(set([0] + [kt for kt, _ in all_keysigs]))
+        ks_ticks.append(10**12)
+        note_shifts = [0] * len(mel_notes)
 
-    def get_shift(t: int) -> int:
-        for t0, t1, sh in shifts:
-            if t0 <= t < t1:
-                return sh
-        return 0
+        for i in range(len(ks_ticks) - 1):
+            t0, t1 = ks_ticks[i], ks_ticks[i + 1]
+            sec_indices = [idx_n for idx_n, (st, _, _, _) in enumerate(mel_notes) if t0 <= st < t1]
+            if not sec_indices:
+                continue
 
-    # Convert to (seconds_from_start, key_letter)
-    first_sec = tick_to_sec(mel_ticks_pitches[0][0])
+            sec_wp = [(mel_notes[idx_n][2], mel_notes[idx_n][3]) for idx_n in sec_indices]
+            base_shift = _best_shift_to_c_major(sec_wp, prefer_shift=0)
+
+            # Split section into musical phrases (on rest gaps >= 0.8 beats or >= 16 notes)
+            phrases: list[list[int]] = [[sec_indices[0]]]
+            for idx_n in sec_indices[1:]:
+                prev_idx = phrases[-1][-1]
+                gap_beats = (mel_notes[idx_n][0] - mel_notes[prev_idx][1]) / max(1, div)
+                if gap_beats >= 0.8 or len(phrases[-1]) >= 24:
+                    phrases.append([idx_n])
+                else:
+                    phrases[-1].append(idx_n)
+
+            cur_shift = base_shift
+            for ph in phrases:
+                ph_wp = [(mel_notes[idx_n][2], mel_notes[idx_n][3]) for idx_n in ph]
+                ph_total_w = sum(w for _, w in ph_wp)
+                cur_score = _shift_score(ph_wp, cur_shift)
+                cand_shift = _best_shift_to_c_major(ph_wp, prefer_shift=cur_shift)
+                cand_score = _shift_score(ph_wp, cand_shift)
+                # Switch phrase shift only on meaningful improvement (>= 12% of phrase weight)
+                if cand_shift != cur_shift and (cand_score - cur_score) >= max(0.8, 0.12 * ph_total_w):
+                    cur_shift = cand_shift
+                for idx_n in ph:
+                    note_shifts[idx_n] = cur_shift
+
+    # Convert to (seconds_from_start, key_letter, duration_seconds) with contour-preserving accidental snap
+    first_sec = tick_to_sec(mel_notes[0][0])
     result = []
-    for st, p in mel_ticks_pitches:
-        tp = p + get_shift(st)
-        key = SEMITONE_TO_KEY[tp % 12]
-        result.append((tick_to_sec(st) - first_sec, key))
+    prev_white_tp: int | None = None
+    for i, (st, en, p, _) in enumerate(mel_notes):
+        tp = p + note_shifts[i]
+        next_raw_tp = (mel_notes[i + 1][2] + note_shifts[i + 1]) if (i + 1 < len(mel_notes)) else None
+        white_tp = _snap_to_white_semitone(tp, prev_white_tp, next_raw_tp)
+        prev_white_tp = white_tp
+        key = SEMITONE_TO_KEY[white_tp % 12]
+        start_sec = tick_to_sec(st) - first_sec
+        dur_sec = max(0.05, tick_to_sec(en) - tick_to_sec(st))
+        result.append((start_sec, key, dur_sec))
 
     return result
 
 
-def parse_text_tab(path: str, step_seconds: float = 0.28) -> list[tuple[float, str]]:
+def shape_performance(
+    notes: list[tuple[float, str, float]] | list[tuple[float, str]],
+    speed: float = 1.0,
+    sustain: bool = True,
+    humanize: bool = True,
+    seed: int | None = None,
+) -> list[tuple[float, str, float]]:
+    """
+    Transform raw parsed notes into expressive performance events:
+    (start_sec_scaled, key_letter, hold_sec).
+
+    - sustain=True: holds keys according to MIDI note duration with clean legato/re-articulation.
+    - humanize=True: adds subtle micro-timing, phrase-end ritardando, and anti-machine-gun smoothing.
+    """
+    if not notes:
+        return []
+
+    speed = max(0.25, float(speed))
+    rng = random.Random(seed)
+
+    # Normalize to (start, key, dur) in speed-scaled seconds
+    raw: list[tuple[float, str, float]] = []
+    for item in notes:
+        if len(item) >= 3:
+            t, k, d = float(item[0]) / speed, str(item[1]), max(0.04, float(item[2]) / speed)
+        else:
+            t, k, d = float(item[0]) / speed, str(item[1]), 0.18 / speed
+        raw.append((t, k, d))
+
+    # Filter ultra-tight same-key duplicates (< 45ms) that sound like glitches after 7-key collapse
+    cleaned: list[tuple[float, str, float]] = [raw[0]]
+    for t, k, d in raw[1:]:
+        prev_t, prev_k, prev_d = cleaned[-1]
+        if k == prev_k and (t - prev_t) < 0.045:
+            cleaned[-1] = (prev_t, prev_k, max(prev_d, (t - prev_t) + d))
+            continue
+        cleaned.append((t, k, d))
+
+    n = len(cleaned)
+    starts = [x[0] for x in cleaned]
+    keys = [x[1] for x in cleaned]
+    durs = [x[2] for x in cleaned]
+
+    if humanize:
+        # 1. Detect musical phrases (rest gap >= 0.22s or long IOI >= 0.65s)
+        phrase_ends: set[int] = set()
+        for i in range(n - 1):
+            ioi = starts[i + 1] - starts[i]
+            rest_gap = starts[i + 1] - (starts[i] + durs[i])
+            if rest_gap >= 0.22 or ioi >= 0.65:
+                phrase_ends.add(i)
+        phrase_ends.add(n - 1)
+
+        # 2. Gentle cumulative rubato + phrase-end ritardando + smooth micro-timing
+        adj_starts: list[float] = []
+        cum_rubato = 0.0
+        drift = 0.0
+        for i in range(n):
+            ioi_prev = (starts[i] - starts[i - 1]) if i > 0 else 0.3
+            # Smooth wandering micro-drift (never jerky)
+            drift = 0.6 * drift + rng.gauss(0.0, 0.0045)
+            drift = max(-0.012, min(0.012, drift))
+
+            # Scale micro-jitter down on fast runs so 16th notes stay crisp
+            jitter_scale = min(1.0, max(0.25, ioi_prev / 0.20))
+            jitter = max(-0.014, min(0.014, rng.gauss(0.0, 0.006) * jitter_scale))
+
+            # Subtle phrase-end breathing (slow down slightly on the last note before a rest)
+            if i in phrase_ends and i > 0 and ioi_prev < 0.8:
+                cum_rubato += min(0.032, ioi_prev * 0.08)
+
+            # Slight breath before starting a new phrase after a rest
+            if (i - 1) in phrase_ends and i > 0:
+                cum_rubato += rng.uniform(0.004, 0.016)
+
+            t_new = max(0.0, starts[i] + cum_rubato + drift + jitter)
+            if adj_starts and t_new < adj_starts[-1] + 0.038:
+                t_new = adj_starts[-1] + 0.038
+            adj_starts.append(t_new)
+
+        # Keep song starting at 0.0
+        base_t = adj_starts[0]
+        starts = [t - base_t for t in adj_starts]
+
+    # 3. Compute safe hold duration for each note
+    shaped: list[tuple[float, str, float]] = []
+    for i in range(n):
+        t = starts[i]
+        k = keys[i]
+        d = min(durs[i], 3.2)
+
+        if not sustain:
+            hold = 0.035
+            if humanize:
+                hold = rng.uniform(0.032, 0.048)
+        else:
+            if humanize:
+                d = d * rng.uniform(0.95, 1.04)
+
+            if i + 1 < n:
+                gap_next = starts[i + 1] - t
+                if keys[i + 1] == k:
+                    # Same key repeated: leave a clear re-articulation gap
+                    re_gap = min(0.06, max(0.028, gap_next * 0.22))
+                    max_hold = max(0.032, gap_next - re_gap)
+                else:
+                    # Different key: release 15ms before next note for safe, smooth legato
+                    max_hold = max(0.032, gap_next - 0.015)
+                hold = min(d, max_hold)
+            else:
+                # Let final note ring out naturally
+                hold = min(max(d, 0.16), 2.5)
+
+            hold = max(0.032, hold)
+
+        shaped.append((t, k, hold))
+
+    return shaped
+
+
+def parse_text_tab(path: str, step_seconds: float = 0.28) -> list[tuple[float, str, float]]:
     """
     Parse a .txt or .md tab file containing keys A S D F J K L and pauses (—, -).
     """
@@ -296,7 +509,7 @@ def parse_text_tab(path: str, step_seconds: float = 0.28) -> list[tuple[float, s
         for tok in tokens:
             up = tok.upper().strip("()[].,")
             if up in valid_keys:
-                result.append((cur_time, up))
+                result.append((cur_time, up, step_seconds * 0.85))
                 cur_time += step_seconds
                 has_note = True
             elif tok in ("—", "-", "|", "/"):

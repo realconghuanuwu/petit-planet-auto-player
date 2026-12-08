@@ -15,6 +15,10 @@ if sys.platform == "win32":
         get_cursor_pos,
         is_admin,
         is_vk_pressed,
+        key_down,
+        key_up,
+        mouse_down_at,
+        mouse_up,
         press_key,
     )
 else:
@@ -74,15 +78,26 @@ else:
         x, y = _ms_ctrl.position
         return int(x), int(y)
 
-    def press_key(key: str, hold_sec: float = 0.03) -> None:
-        ch = key.lower()
-        _kb_ctrl.press(ch)
-        time.sleep(hold_sec)
-        _kb_ctrl.release(ch)
+    def key_down(key: str) -> None:
+        _kb_ctrl.press(key.lower())
 
-    def click_at(x: int, y: int, hold_sec: float = 0.03) -> None:
+    def key_up(key: str) -> None:
+        _kb_ctrl.release(key.lower())
+
+    def press_key(key: str, hold_sec: float = 0.03) -> None:
+        key_down(key)
+        time.sleep(hold_sec)
+        key_up(key)
+
+    def mouse_down_at(x: int, y: int) -> None:
         _ms_ctrl.position = (x, y)
         time.sleep(0.005)
         _ms_ctrl.press(_ms.Button.left)
-        time.sleep(hold_sec)
+
+    def mouse_up() -> None:
         _ms_ctrl.release(_ms.Button.left)
+
+    def click_at(x: int, y: int, hold_sec: float = 0.03) -> None:
+        mouse_down_at(x, y)
+        time.sleep(hold_sec)
+        mouse_up()

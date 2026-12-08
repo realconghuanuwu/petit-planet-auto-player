@@ -7,6 +7,7 @@ or synthesizes warm flute tones if samples are not yet recorded.
 
 import ctypes
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,8 @@ import wave
 from typing import Iterable
 
 import numpy as np
+
+from midi_parser import shape_performance
 
 SAMPLE_RATE = 44100
 KEY_ORDER = ["A", "S", "D", "F", "J", "K", "L"]
@@ -177,31 +180,90 @@ def _soften_harsh_highs(sig: np.ndarray, cutoff_hz: float = 3200.0) -> np.ndarra
         return sig
 
 
+def _shape_sample_duration(sample: np.ndarray, hold_sec: float) -> np.ndarray:
+    """Shape a recorded/synthesized note sample to match `hold_sec` smoothly."""
+    release_sec = 0.095
+    target_len = max(int(0.06 * SAMPLE_RATE), int((hold_sec + release_sec) * SAMPLE_RATE))
+
+    if target_len <= len(sample):
+        out = sample[:target_len].copy()
+    else:
+        # Smoothly loop the steady middle body with crossfade for sustained long notes
+        n = len(sample)
+        loop_start = int(n * 0.22)
+        loop_end = int(n * 0.72)
+        if loop_end - loop_start < int(0.06 * SAMPLE_RATE):
+            out = sample.copy()
+        else:
+            body = sample[loop_start:loop_end]
+            # Ping-pong crossfaded body avoids phase clicks
+            xf = min(int(0.025 * SAMPLE_RATE), len(body) // 4)
+            rev = body[::-1].copy()
+            if xf > 1:
+                fade_out = np.linspace(1.0, 0.0, xf, dtype=np.float32)
+                fade_in = np.linspace(0.0, 1.0, xf, dtype=np.float32)
+                cycle = np.concatenate([
+                    body[:-xf],
+                    body[-xf:] * fade_out + rev[:xf] * fade_in,
+                    rev[xf:-xf],
+                    rev[-xf:] * fade_out + body[:xf] * fade_in,
+                ])
+            else:
+                cycle = np.concatenate([body, rev])
+
+            head = sample[:loop_start]
+            needed = max(0, target_len - len(head))
+            reps = (needed // len(cycle)) + 2
+            sustain_part = np.tile(cycle, reps)[:needed]
+            # Subtle natural breath decay on very long holds
+            t_sus = np.linspace(0.0, needed / SAMPLE_RATE, needed, endpoint=False, dtype=np.float32)
+            sustain_part = sustain_part * np.exp(-t_sus * 0.45)
+            out = np.concatenate([head, sustain_part])
+
+    # Apply smooth release tail starting around `hold_sec`
+    rel_len = min(int(release_sec * SAMPLE_RATE), len(out))
+    if rel_len > 1:
+        # Cosine fade-out feels much smoother than linear
+        t_rel = np.linspace(0.0, np.pi * 0.5, rel_len, dtype=np.float32)
+        out[-rel_len:] *= np.cos(t_rel)
+    return out
+
+
 def render_preview_wav(
-    notes: Iterable[tuple[float, str]],
+    notes: Iterable[tuple[float, str]] | Iterable[tuple[float, str, float]],
     speed: float = 1.0,
     instrument: str = "flute",
+    sustain: bool = True,
+    humanize: bool = True,
 ) -> tuple[str, float]:
     """Mix notes into a temporary WAV file and return (wav_path, duration_seconds)."""
     note_list = list(notes)
     if not note_list:
         raise ValueError("Không có nốt nhạc để nghe thử.")
 
-    speed = max(0.25, float(speed))
+    perf_notes = shape_performance(
+        note_list,
+        speed=speed,
+        sustain=sustain,
+        humanize=humanize,
+    )
     samples = load_instrument_samples(instrument)
-    max_sample_len = max(len(s) for s in samples.values())
-    total_dur = (note_list[-1][0] / speed) + (max_sample_len / SAMPLE_RATE) + 0.15
+    max_end = max(t + max(h, len(samples[k]) / SAMPLE_RATE) for t, k, h in perf_notes if k in samples)
+    total_dur = max_end + 0.25
     mix = np.zeros(int(total_dur * SAMPLE_RATE) + 1, dtype=np.float32)
 
-    for note_t, key in note_list:
+    rng = random.Random(1337)
+    for note_t, key, hold_sec in perf_notes:
         s = samples.get(key)
         if s is None:
             continue
-        start_idx = int((note_t / speed) * SAMPLE_RATE)
-        end_idx = start_idx + len(s)
+        shaped_s = _shape_sample_duration(s, hold_sec) if sustain else s
+        gain = rng.uniform(0.92, 1.06) if humanize else 1.0
+        start_idx = int(note_t * SAMPLE_RATE)
+        end_idx = start_idx + len(shaped_s)
         if end_idx > len(mix):
             end_idx = len(mix)
-        mix[start_idx:end_idx] += s[: end_idx - start_idx]
+        mix[start_idx:end_idx] += shaped_s[: end_idx - start_idx] * gain
 
     mix = _soften_harsh_highs(mix, cutoff_hz=3200.0)
     peak = float(np.max(np.abs(mix)))
@@ -217,7 +279,7 @@ def render_preview_wav(
         wf.setframerate(SAMPLE_RATE)
         wf.writeframes(pcm.tobytes())
 
-    return tmp_path, (note_list[-1][0] / speed) + 0.4
+    return tmp_path, perf_notes[-1][0] + perf_notes[-1][2] + 0.25
 
 
 class AudioPreviewPlayer:

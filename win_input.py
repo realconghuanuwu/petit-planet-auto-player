@@ -85,40 +85,61 @@ class POINT(ctypes.Structure):
     _fields_ = [("x", wintypes.LONG), ("y", wintypes.LONG)]
 
 
-def press_key(letter: str, hold_sec: float = 0.035) -> None:
-    """Send a hardware scan-code keypress for one of A S D F J K L."""
+def key_down(letter: str) -> None:
+    """Press and hold a hardware scan-code key for one of A S D F J K L."""
     sc = KEY_SCANCODES.get(letter.upper())
     if sc is None:
         return
-
     down = INPUT(
         type=INPUT_KEYBOARD,
         union=_INPUT_UNION(ki=KEYBDINPUT(0, sc, KEYEVENTF_SCANCODE, 0, 0)),
     )
+    user32.SendInput(1, ctypes.byref(down), ctypes.sizeof(INPUT))
+
+
+def key_up(letter: str) -> None:
+    """Release a hardware scan-code key for one of A S D F J K L."""
+    sc = KEY_SCANCODES.get(letter.upper())
+    if sc is None:
+        return
     up = INPUT(
         type=INPUT_KEYBOARD,
         union=_INPUT_UNION(ki=KEYBDINPUT(0, sc, KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP, 0, 0)),
     )
-
-    user32.SendInput(1, ctypes.byref(down), ctypes.sizeof(INPUT))
-    time.sleep(hold_sec)
     user32.SendInput(1, ctypes.byref(up), ctypes.sizeof(INPUT))
 
 
-def click_at(x: int, y: int, hold_sec: float = 0.03) -> None:
-    """Move cursor to (x, y) and perform a left click."""
+def press_key(letter: str, hold_sec: float = 0.035) -> None:
+    """Send a hardware scan-code keypress for one of A S D F J K L."""
+    key_down(letter)
+    time.sleep(hold_sec)
+    key_up(letter)
+
+
+def mouse_down_at(x: int, y: int) -> None:
+    """Move cursor to (x, y) and press/hold the left mouse button."""
     user32.SetCursorPos(int(x), int(y))
     down = INPUT(
         type=INPUT_MOUSE,
         union=_INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTDOWN, 0, 0)),
     )
+    user32.SendInput(1, ctypes.byref(down), ctypes.sizeof(INPUT))
+
+
+def mouse_up() -> None:
+    """Release the left mouse button."""
     up = INPUT(
         type=INPUT_MOUSE,
         union=_INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTUP, 0, 0)),
     )
-    user32.SendInput(1, ctypes.byref(down), ctypes.sizeof(INPUT))
-    time.sleep(hold_sec)
     user32.SendInput(1, ctypes.byref(up), ctypes.sizeof(INPUT))
+
+
+def click_at(x: int, y: int, hold_sec: float = 0.03) -> None:
+    """Move cursor to (x, y) and perform a left click."""
+    mouse_down_at(x, y)
+    time.sleep(hold_sec)
+    mouse_up()
 
 
 def get_cursor_pos() -> tuple[int, int]:

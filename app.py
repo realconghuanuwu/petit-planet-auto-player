@@ -12,17 +12,19 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from audio_preview import AudioPreviewPlayer, render_preview_wav
-from midi_parser import KEY_ORDER, inspect_midi_tracks, parse_midi
+from midi_parser import KEY_ORDER, inspect_midi_tracks, parse_midi, shape_performance
 from platform_input import (
     VK_ESCAPE,
     VK_F9,
     VK_F10,
     VK_LBUTTON,
-    click_at,
     get_cursor_pos,
     is_admin,
     is_vk_pressed,
-    press_key,
+    key_down,
+    key_up,
+    mouse_down_at,
+    mouse_up,
 )
 
 
@@ -71,6 +73,8 @@ STRINGS = {
         "cal_done": "✓ Đã lưu 7 nốt",
         "cal_pending": "Chưa chấm ({n}/7)",
         "speed": "Tốc độ: {v:.2f}x",
+        "sustain_opt": "Giữ nốt kéo dài (Sustain)",
+        "humanize_opt": "Chơi mượt tự nhiên (Humanize)",
         "delay": "Đếm ngược trước khi đánh (giây):",
         "midi_track": "Âm chính (MIDI):",
         "no_midi": "Chưa chọn file MIDI",
@@ -130,6 +134,8 @@ STRINGS = {
         "cal_done": "✓ 7 notes saved",
         "cal_pending": "Not set ({n}/7)",
         "speed": "Speed: {v:.2f}x",
+        "sustain_opt": "Hold long notes (Sustain)",
+        "humanize_opt": "Natural feel (Humanize)",
         "delay": "Countdown before start (sec):",
         "midi_track": "Main Track (MIDI):",
         "no_midi": "No MIDI loaded",
@@ -189,6 +195,8 @@ STRINGS = {
         "cal_done": "✓ 已保存 7 个音符",
         "cal_pending": "未校准 ({n}/7)",
         "speed": "速度: {v:.2f}x",
+        "sustain_opt": "长音持续按键 (延音)",
+        "humanize_opt": "自然流畅演奏 (人性化)",
         "delay": "开始前倒计时 (秒):",
         "midi_track": "主音轨 (MIDI):",
         "no_midi": "未加载 MIDI",
@@ -248,6 +256,8 @@ STRINGS = {
         "cal_done": "✓ 7 音を保存済み",
         "cal_pending": "未設定 ({n}/7)",
         "speed": "速度: {v:.2f}x",
+        "sustain_opt": "長い音を押し続ける (サステイン)",
+        "humanize_opt": "自然な演奏感 (ヒューマナイズ)",
         "delay": "開始前カウントダウン (秒):",
         "midi_track": "メイントラック (MIDI):",
         "no_midi": "MIDI 未読込",
@@ -307,6 +317,8 @@ STRINGS = {
         "cal_done": "✓ 7음 저장됨",
         "cal_pending": "미지정 ({n}/7)",
         "speed": "속도: {v:.2f}x",
+        "sustain_opt": "긴 음표 길게 누르기 (서스테인)",
+        "humanize_opt": "자연스러운 연주감 (휴머나이즈)",
         "delay": "시작 전 카운트다운 (초):",
         "midi_track": "메인 트랙 (MIDI):",
         "no_midi": "MIDI 없음",
@@ -653,8 +665,10 @@ class AutoPlayerApp:
 
         self.file_path: str | None = None
         self.tracks: list[dict] = []
-        self.notes: list[tuple[float, str]] = []
+        self.notes: list[tuple[float, str, float]] = []
         self.lang = "vi"
+        self.sustain_enabled = True
+        self.humanize_enabled = True
         self.click_positions: dict[str, list[int]] = self._load_config()
         self.root.title(self._t("title"))
 
@@ -717,6 +731,8 @@ class AutoPlayerApp:
                     lang = data.get("language", "vi")
                     if lang in STRINGS:
                         self.lang = lang
+                    self.sustain_enabled = bool(data.get("sustain", True))
+                    self.humanize_enabled = bool(data.get("humanize", True))
                     return data.get("click_positions", {})
             except Exception:
                 pass
@@ -726,7 +742,16 @@ class AutoPlayerApp:
         try:
             os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
             with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-                json.dump({"click_positions": self.click_positions, "language": self.lang}, f, indent=2)
+                json.dump(
+                    {
+                        "click_positions": self.click_positions,
+                        "language": self.lang,
+                        "sustain": self.sustain_enabled,
+                        "humanize": self.humanize_enabled,
+                    },
+                    f,
+                    indent=2,
+                )
         except Exception:
             pass
 
@@ -1067,6 +1092,46 @@ class AutoPlayerApp:
         )
         self.speed_slider.pack(side="right", fill="x", expand=True, padx=(8, 0))
 
+        # 2b. Musical Feel (Sustain & Humanize)
+        frow = tk.Frame(self.adv_frame, bg=card_bg)
+        frow.pack(fill="x", pady=(4, 4))
+
+        self.sustain_var = tk.BooleanVar(value=self.sustain_enabled)
+        self.sustain_cb = tk.Checkbutton(
+            frow,
+            text=self._t("sustain_opt"),
+            variable=self.sustain_var,
+            command=self._on_feel_change,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.sustain_cb.pack(anchor="w")
+
+        self.humanize_var = tk.BooleanVar(value=self.humanize_enabled)
+        self.humanize_cb = tk.Checkbutton(
+            frow,
+            text=self._t("humanize_opt"),
+            variable=self.humanize_var,
+            command=self._on_feel_change,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.humanize_cb.pack(anchor="w", pady=(2, 0))
+
         # 3. Countdown Delay
         drow = tk.Frame(self.adv_frame, bg=card_bg)
         drow.pack(fill="x", pady=(4, 4))
@@ -1170,6 +1235,8 @@ class AutoPlayerApp:
         self.cal_btn.set_text(self._t("cal_btn"))
         self.cal_status.config(text=self._cal_status_text())
         self.speed_label.config(text=self._t("speed", v=float(self.speed_var.get())))
+        self.sustain_cb.config(text=self._t("sustain_opt"))
+        self.humanize_cb.config(text=self._t("humanize_opt"))
         self.delay_label.config(text=self._t("delay"))
         self.track_label.config(text=self._t("midi_track"))
         self.admin_label.config(text=self._t("admin_ok" if is_admin() else "admin_warn"))
@@ -1268,6 +1335,13 @@ class AutoPlayerApp:
 
     def _on_speed_change(self, val: float) -> None:
         self.speed_label.config(text=self._t("speed", v=float(val)))
+        if self.is_previewing:
+            self.stop_preview()
+
+    def _on_feel_change(self) -> None:
+        self.sustain_enabled = bool(self.sustain_var.get())
+        self.humanize_enabled = bool(self.humanize_var.get())
+        self._save_config()
         if self.is_previewing:
             self.stop_preview()
 
@@ -1388,10 +1462,18 @@ class AutoPlayerApp:
 
         notes_copy = list(self.notes)
         speed = float(self.speed_var.get())
+        sustain = bool(self.sustain_var.get())
+        humanize = bool(self.humanize_var.get())
 
         def _worker() -> None:
             try:
-                wav_path, dur = render_preview_wav(notes_copy, speed=speed, instrument="flute")
+                wav_path, dur = render_preview_wav(
+                    notes_copy,
+                    speed=speed,
+                    instrument="flute",
+                    sustain=sustain,
+                    humanize=humanize,
+                )
                 if not self.is_previewing:
                     if os.path.exists(wav_path):
                         os.remove(wav_path)
@@ -1443,6 +1525,18 @@ class AutoPlayerApp:
             self._apply_status(self._t("ready_loaded" if self.notes else "ready_hint"), "", "idle")
 
     def _play_worker(self) -> None:
+        held_key: str | None = None
+        held_mouse = False
+
+        def _release_active() -> None:
+            nonlocal held_key, held_mouse
+            if held_key is not None:
+                key_up(held_key)
+                held_key = None
+            if held_mouse:
+                mouse_up()
+                held_mouse = False
+
         try:
             delay = max(0, int(self.delay_var.get()))
             for sec in range(delay, 0, -1):
@@ -1451,29 +1545,44 @@ class AutoPlayerApp:
                 self._set_status(self._t("countdown", sec=sec), f"⏱ {sec}s", "active")
                 time.sleep(1.0)
 
-            total = len(self.notes)
             mode = self.mode_var.get()
-            speed = max(0.25, float(self.speed_var.get()))
-            total_song_dur = max(0.1, self.notes[-1][0] / speed)
+            init_speed = max(0.25, float(self.speed_var.get()))
+            sustain = bool(self.sustain_var.get())
+            humanize = bool(self.humanize_var.get())
+
+            perf_notes = shape_performance(
+                self.notes,
+                speed=init_speed,
+                sustain=sustain,
+                humanize=humanize,
+            )
+            if not perf_notes:
+                return
+
+            total = len(perf_notes)
+            total_song_dur = max(0.1, perf_notes[-1][0] + perf_notes[-1][2])
             start_wall = time.perf_counter()
             paused_total = 0.0
             last_note_t = 0.0
             elapsed_song = 0.0
 
-            for idx, (note_t, key) in enumerate(self.notes):
+            for idx, (note_t, key, hold_sec) in enumerate(perf_notes):
                 if self.stop_flag:
                     return
 
-                speed = max(0.25, float(self.speed_var.get()))
-                dt_song = note_t - last_note_t
+                cur_speed = max(0.25, float(self.speed_var.get()))
+                speed_ratio = init_speed / cur_speed
+                dt_song = (note_t - last_note_t) * speed_ratio
                 last_note_t = note_t
-                elapsed_song += dt_song / speed
+                elapsed_song += dt_song
                 target_wall = start_wall + paused_total + elapsed_song
 
+                # Wait until note onset
                 while True:
                     if self.stop_flag:
                         return
                     if self.is_paused:
+                        _release_active()
                         p0 = time.perf_counter()
                         while self.is_paused and not self.stop_flag:
                             time.sleep(0.03)
@@ -1483,24 +1592,53 @@ class AutoPlayerApp:
                     rem = target_wall - time.perf_counter()
                     if rem <= 0:
                         break
-                    time.sleep(min(rem, 0.01))
+                    time.sleep(min(rem, 0.008))
 
                 if self.stop_flag:
                     return
 
+                # Press / hold note
                 if mode == "click":
                     x, y = self.click_positions[key]
-                    click_at(x, y)
+                    mouse_down_at(x, y)
+                    held_mouse = True
                 else:
-                    press_key(key)
+                    key_down(key)
+                    held_key = key
 
                 pct = (idx + 1) * 100.0 / total
                 t_sec = int(elapsed_song)
                 timer_txt = f"⏱ {t_sec // 60}:{t_sec % 60:02d} / {self._fmt_time(total_song_dur)}"
                 self.root.after(0, lambda p=pct, k=key, i=idx + 1, tt=timer_txt: self._update_progress(p, k, i, total, tt))
 
+                # Hold note for its musical duration, staying responsive to Pause / Stop
+                live_hold = max(0.03, hold_sec * speed_ratio)
+                if idx + 1 < total:
+                    next_gap = (perf_notes[idx + 1][0] - note_t) * speed_ratio
+                    margin = 0.025 if perf_notes[idx + 1][1] == key else 0.012
+                    live_hold = min(live_hold, max(0.025, next_gap - margin))
+
+                release_wall = time.perf_counter() + live_hold
+                while True:
+                    if self.stop_flag:
+                        return
+                    if self.is_paused:
+                        _release_active()
+                        p0 = time.perf_counter()
+                        while self.is_paused and not self.stop_flag:
+                            time.sleep(0.03)
+                        paused_total += time.perf_counter() - p0
+                        break
+                    rem = release_wall - time.perf_counter()
+                    if rem <= 0:
+                        break
+                    time.sleep(min(rem, 0.008))
+
+                _release_active()
+
             self._set_status(self._t("finished"), "", "done")
         finally:
+            _release_active()
             self.is_playing = False
             self.is_paused = False
             self.root.after(0, self._on_play_finished)
